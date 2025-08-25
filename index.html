@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chocolate Cake Recipe</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .recipe-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 900px;
+            overflow: hidden;
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        .card-header {
+            position: relative;
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(to right, #7b4397, #dc2430);
+            color: white;
+        }
+        
+        .recipe-title {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .recipe-image {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.5s ease;
+        }
+        
+        .recipe-image:hover {
+            transform: scale(1.03);
+        }
+        
+        .recipe-content {
+            padding: 30px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .recipe-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .section {
+            margin-bottom: 25px;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            color: #7b4397;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e6e6e6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .toggle-icon {
+            transition: transform 0.3s ease;
+        }
+        
+        .section-content {
+            overflow: hidden;
+            transition: max-height 0.4s ease, opacity 0.4s ease;
+        }
+        
+        .ingredients-list, .instructions-list {
+            list-style-type: none;
+        }
+        
+        .ingredients-list li, .instructions-list li {
+            padding: 10px 0;
+            border-bottom: 1px dashed #e6e6e6;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        
+        .ingredients-list li:hover, .instructions-list li:hover {
+            background-color: #f9f9f9;
+            padding-left: 10px;
+        }
+        
+        .ingredients-list li::before {
+            content: "•";
+            color: #dc2430;
+            font-weight: bold;
+            display: inline-block;
+            width: 20px;
+            font-size: 1.2rem;
+        }
+        
+        .instructions-list li {
+            counter-increment: step-counter;
+            margin-bottom: 10px;
+        }
+        
+        .instructions-list li::before {
+            content: counter(step-counter);
+            background: linear-gradient(to right, #7b4397, #dc2430);
+            color: white;
+            font-weight: bold;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        
+        .time-details {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .time-item {
+            padding: 15px;
+            min-width: 120px;
+        }
+        
+        .time-item i {
+            font-size: 2rem;
+            color: #7b4397;
+            margin-bottom: 10px;
+        }
+        
+        .time-item .value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #dc2430;
+        }
+        
+        .time-item .label {
+            font-size: 0.9rem;
+            color: #777;
+        }
+        
+        .progress-container {
+            margin: 30px 0;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background-color: #e6e6e6;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, #7b4397, #dc2430);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 5px;
+        }
+        
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            color: #777;
+        }
+        
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(to right, #7b4397, #dc2430);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-secondary {
+            background-color: #f0f0f0;
+            color: #333;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #e0e0e0;
+        }
+        
+        .current-step {
+            background-color: #fff4f4;
+            border-left: 4px solid #dc2430;
+            padding-left: 10px;
+        }
+        
+        .timer-container {
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .timer-display {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #dc2430;
+            margin: 10px 0;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .print-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .print-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            animation: pulse 1s infinite;
+        }
+        
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .recipe-card, .recipe-card * {
+                visibility: visible;
+            }
+            .recipe-card {
+                box-shadow: none;
+                max-width: 100%;
+            }
+            .action-buttons, .toggle-icon, .print-btn {
+                display: none !important;
+            }
+            .section-content {
+                max-height: none !important;
+                display: block !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="recipe-card">
+        <div class="card-header">
+            <h1 class="recipe-title">Chocolate Cake</h1>
+            <p>A rich, moist chocolate cake with creamy frosting</p>
+            <button class="print-btn" onclick="window.print()">
+                <i class="fas fa-print"></i>
+            </button>
+        </div>
+        
+        <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1089&q=80" alt="Chocolate Cake" class="recipe-image">
+        
+        <div class="recipe-content">
+            <div class="left-column">
+                <div class="section">
+                    <div class="section-title" onclick="toggleSection('ingredients')">
+                        <span>Ingredients</span>
+                        <span class="toggle-icon">▼</span>
+                    </div>
+                    <div class="section-content" id="ingredients-content">
+                        <ul class="ingredients-list">
+                            <li>2 cups all-purpose flour</li>
+                            <li>2 cups granulated sugar</li>
+                            <li>3/4 cup unsweetened cocoa powder</li>
+                            <li>2 teaspoons baking soda</li>
+                            <li>1 teaspoon baking powder</li>
+                            <li>1 teaspoon salt</li>
+                            <li>2 large eggs</li>
+                            <li>1 cup buttermilk</li>
+                            <li>1 cup strong black coffee (cooled)</li>
+                            <li>1/2 cup vegetable oil</li>
+                            <li>2 teaspoons vanilla extract</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="time-details">
+                    <div class="time-item">
+                        <i class="fas fa-clock"></i>
+                        <div class="value">30</div>
+                        <div class="label">Prep minutes</div>
+                    </div>
+                    <div class="time-item">
+                        <i class="fas fa-fire"></i>
+                        <div class="value">35</div>
+                        <div class="label">Cook minutes</div>
+                    </div>
+                    <div class="time-item">
+                        <i class="fas fa-hourglass-half"></i>
+                        <div class="value">65</div>
+                        <div class="label">Total minutes</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="right-column">
+                <div class="section">
+                    <div class="section-title" onclick="toggleSection('instructions')">
+                        <span>Instructions</span>
+                        <span class="toggle-icon">▼</span>
+                    </div>
+                    <div class="section-content" id="instructions-content">
+                        <ol class="instructions-list">
+                            <li>Preheat oven to 350°F (175°C). Grease and flour two 9-inch round baking pans.</li>
+                            <li>In a large bowl, combine the flour, sugar, cocoa, baking soda, baking powder, and salt.</li>
+                            <li>Add eggs, buttermilk, coffee, oil, and vanilla. Beat on medium speed for 2 minutes.</li>
+                            <li>Batter will be thin. Pour evenly into prepared pans.</li>
+                            <li>Bake for 30 to 35 minutes, or until a toothpick inserted into the center comes out clean.</li>
+                            <li>Cool in pans for 10 minutes, then remove from pans and cool completely on wire racks.</li>
+                            <li>Frost with your favorite chocolate frosting between layers and on top and sides of cake.</li>
+                        </ol>
+                    </div>
+                </div>
+                
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <div class="progress-text">
+                        <span>Step <span id="current-step">0</span> of 7</span>
+                        <span id="progress-percent">0%</span>
+                    </div>
+                </div>
+                
+                <div class="timer-container" id="timer-container">
+                    <h3>Step <span id="timer-step">1</span> Timer</h3>
+                    <div class="timer-display" id="timer-display">05:00</div>
+                    <button class="btn btn-secondary" onclick="stopTimer()">
+                        <i class="fas fa-stop"></i> Stop Timer
+                    </button>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="btn btn-primary" id="start-cooking-btn" onclick="startCooking()">
+                        <i class="fas fa-utensils"></i> Start Cooking
+                    </button>
+                    <button class="btn btn-secondary" id="next-step-btn" onclick="nextStep()" disabled>
+                        <i class="fas fa-arrow-right"></i> Next Step
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleSection(section) {
+            const content = document.getElementById(`${section}-content`);
+            const icon = content.previousElementSibling.querySelector('.toggle-icon');
+            
+            if (content.style.maxHeight) {
+                content.style.maxHeight = null;
+                content.style.opacity = 0;
+                icon.textContent = '▼';
+            } else {
+                content.style.maxHeight = content.scrollHeight + 'px';
+                content.style.opacity = 1;
+                icon.textContent = '▲';
+            }
+        }
+        
+        window.onload = function() {
+            document.getElementById('ingredients-content').style.maxHeight = document.getElementById('ingredients-content').scrollHeight + 'px';
+            document.getElementById('ingredients-content').style.opacity = 1;
+            
+            document.getElementById('instructions-content').style.maxHeight = document.getElementById('instructions-content').scrollHeight + 'px';
+            document.getElementById('instructions-content').style.opacity = 1;
+        }
+        let currentStep = 0;
+        const totalSteps = 7;
+        let stepTimer = null;
+        
+        function startCooking() {
+            currentStep = 1;
+            updateProgress();
+            document.getElementById('start-cooking-btn').disabled = true;
+            document.getElementById('next-step-btn').disabled = false;
+            
+            // Highlight first step
+            const steps = document.querySelectorAll('.instructions-list li');
+            steps.forEach((step, index) => {
+                if (index === currentStep - 1) {
+                    step.classList.add('current-step');
+                } else {
+                    step.classList.remove('current-step');
+                }
+            });
+            startStepTimer(currentStep);
+        }
+        
+        function nextStep() {
+            if (currentStep < totalSteps) {
+                currentStep++;
+                updateProgress();
+                
+                const steps = document.querySelectorAll('.instructions-list li');
+                steps.forEach((step, index) => {
+                    if (index === currentStep - 1) {
+                        step.classList.add('current-step');
+                    } else {
+                        step.classList.remove('current-step');
+                    }
+                });
+                
+                stopTimer();
+                startStepTimer(currentStep);
+                
+                if (currentStep === totalSteps) {
+                    document.getElementById('next-step-btn').disabled = true;
+                    document.getElementById('next-step-btn').innerHTML = '<i class="fas fa-check"></i> Finished!';
+                }
+            }
+        }
+        
+        function updateProgress() {
+            const progressPercent = (currentStep / totalSteps) * 100;
+            document.getElementById('progress-fill').style.width = `${progressPercent}%`;
+            document.getElementById('current-step').textContent = currentStep;
+            document.getElementById('progress-percent').textContent = `${Math.round(progressPercent)}%`;
+        }
+        
+        function startStepTimer(step) {
+            const stepTimes = [0, 300, 180, 120, 600, 120, 60, 0]; 
+            const timeInSeconds = stepTimes[step];
+            
+            if (timeInSeconds > 0) {
+                document.getElementById('timer-step').textContent = step;
+                document.getElementById('timer-container').style.display = 'block';
+                
+                let timeLeft = timeInSeconds;
+                updateTimerDisplay(timeLeft);
+                
+                stepTimer = setInterval(() => {
+                    timeLeft--;
+                    updateTimerDisplay(timeLeft);
+                    
+                    if (timeLeft <= 0) {
+                        clearInterval(stepTimer);
+                    }
+                }, 1000);
+            } else {
+                document.getElementById('timer-container').style.display = 'none';
+            }
+        }
+        
+        function updateTimerDisplay(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = seconds % 60;
+            document.getElementById('timer-display').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+        }
+        
+        function stopTimer() {
+            if (stepTimer) {
+                clearInterval(stepTimer);
+                document.getElementById('timer-container').style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
